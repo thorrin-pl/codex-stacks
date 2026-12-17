@@ -1,0 +1,38 @@
+name: gitea
+
+services:
+  gitea:
+    image: docker.io/gitea/gitea:1.25
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      TZ: Europe/Warsaw
+      GITEA__database__DB_TYPE: "sqlite3"
+      GITEA__server__DOMAIN: "gitea.${DOMAIN_NAME}"
+      GITEA__server__ROOT_URL: "https://gitea.${DOMAIN_NAME}/"
+      GITEA__server__SSH_DOMAIN: "gitea.${DOMAIN_NAME}"
+      GITEA__server__SSH_PORT: "22"
+    volumes:
+      - /srv/appdata/gitea:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "22:22"
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.gitea.rule: "Host(`gitea.${DOMAIN_NAME}`)"
+      traefik.http.routers.gitea.entrypoints: "websecure"
+      traefik.http.routers.gitea.tls: "true"
+      traefik.http.routers.gitea.tls.certresolver: "letsencrypt"
+      traefik.http.services.gitea.loadbalancer.server.port: "3000"
+
+      homepage.group: core
+      homepage.name: gitea
+      homepage.icon: gitea
+      homepage.href: https://backrest.hyperion.${DOMAIN_NAME}
+      homepage.description: Backup tool

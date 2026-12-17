@@ -1,0 +1,21 @@
+name: codex-docker-proxy
+
+services:
+
+  docker-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: codex-docker-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - POST=0
+      - CONTAINERS=1
+      - NETWORKS=1   # dla Traefika (unikasz 403 na /networks)
+      - INFO=1       # dla Homepage z andromedy
+      # - STATS=1    # dla showStats: true w Homepage
+    ports:
+      - "2375:2375"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
